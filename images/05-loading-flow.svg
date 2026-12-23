@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Segoe UI, Malgun Gothic, Arial, sans-serif">
+  <rect width="900" height="520" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2937">Snowflake 데이터 적재 흐름</text>
+  <text x="450" y="60" text-anchor="middle" font-size="14" fill="#6b7280">파일 → 스테이지 → 적재 → 테이블 → 증분 처리 → 감사</text>
+
+  <!-- Row 1: source -> stage -> load -->
+  <rect x="30" y="100" width="170" height="90" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="115" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#0c4a6e">① 원본 파일</text>
+  <text x="115" y="152" text-anchor="middle" font-size="12" fill="#0c4a6e">CSV / JSON (.gz)</text>
+  <text x="115" y="172" text-anchor="middle" font-size="12" fill="#0c4a6e">S3 · Azure · GCS · 로컬</text>
+
+  <line x1="200" y1="145" x2="240" y2="145" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="243" y="100" width="170" height="90" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="328" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#713f12">② 스테이지</text>
+  <text x="328" y="152" text-anchor="middle" font-size="12" fill="#713f12">@raw_stage</text>
+  <text x="328" y="172" text-anchor="middle" font-size="12" fill="#713f12">LIST / PUT (CLI)</text>
+
+  <line x1="413" y1="145" x2="453" y2="145" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="456" y="100" width="200" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="556" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">③ 적재</text>
+  <text x="556" y="152" text-anchor="middle" font-size="12" fill="#4c1d95">COPY INTO (배치)</text>
+  <text x="556" y="172" text-anchor="middle" font-size="12" fill="#4c1d95">Snowpipe (자동, 연속)</text>
+
+  <line x1="659" y1="145" x2="699" y2="145" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="702" y="100" width="170" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="787" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">④ 테이블</text>
+  <text x="787" y="152" text-anchor="middle" font-size="12" fill="#14532d">auth_events</text>
+  <text x="787" y="172" text-anchor="middle" font-size="12" fill="#14532d">VARIANT 컬럼 지원</text>
+
+  <!-- Row 2: incremental -->
+  <line x1="787" y1="190" x2="787" y2="250" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="796" y="226" font-size="12" fill="#6b7280">STREAM 변경 감지</text>
+
+  <rect x="552" y="255" width="320" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="712" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">⑤ TASK (주기 실행)</text>
+  <text x="712" y="307" text-anchor="middle" font-size="12" fill="#9a3412">SCHEDULE 5분 · 변경분만 처리</text>
+  <text x="712" y="327" text-anchor="middle" font-size="12" fill="#9a3412">→ auth_clean 테이블에 반영</text>
+
+  <line x1="552" y1="300" x2="500" y2="300" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="260" y="255" width="240" height="90" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="380" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">정제 테이블</text>
+  <text x="380" y="307" text-anchor="middle" font-size="12" fill="#14532d">auth_clean</text>
+  <text x="380" y="327" text-anchor="middle" font-size="12" fill="#14532d">분석·보안 쿼리 대상</text>
+
+  <!-- Audit -->
+  <rect x="30" y="380" width="842" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+  <text x="450" y="408" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">⑥ 적재 감사</text>
+  <text x="450" y="430" text-anchor="middle" font-size="12" fill="#334155">COPY_HISTORY(파일별 행 수·오류) · SYSTEM$PIPE_STATUS(Snowpipe 상태) · LOAD_HISTORY</text>
+  <text x="450" y="448" text-anchor="middle" font-size="12" fill="#6b7280">※ 이해를 위한 개념도입니다. 실제 UI 화면이 아닙니다.</text>
+
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+</svg>

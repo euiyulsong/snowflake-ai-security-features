@@ -12,6 +12,7 @@ AI Security Engineer 관점에서 Snowflake의 **AI 보안 기능**과 **일반 
 - [한눈에 보기 표](#한눈에-보기-표)
 - [Part I. AI 보안 기능](#part-i-ai-보안-기능)
 - [Part II. 일반 데이터 보안·거버넌스](#part-ii-일반-데이터-보안거버넌스)
+- [Part III. SQL 쿼리 & 데이터 적재 예시](#part-iii-sql-쿼리--데이터-적재-예시)
 - [미검증 / 추가 조사 필요](#미검증--추가-조사-필요)
 - [다음 단계 제안](#다음-단계-제안)
 - [부록: 실제 스크린샷 넣는 방법](#부록-실제-스크린샷-넣는-방법)
@@ -249,6 +250,98 @@ ORDER BY query_start_time DESC;
 - 공식 출처를 찾지 못했으므로 **도입 판단 전 공식 문서로 확인** 필요.
 
 ---
+
+## Part III. SQL 쿼리 & 데이터 적재 예시
+
+실행 가능한 전체 스크립트는 `sql/` 폴더에 있습니다. 여기서는 흐름과 핵심 문장만 보여 줍니다.
+
+| 파일 | 내용 |
+|---|---|
+| [`sql/01_load.sql`](sql/01_load.sql) | 웨어하우스·스테이지·파일 포맷, COPY INTO, Snowpipe, 적재 감사, Stream + Task |
+| [`sql/02_query_basics.sql`](sql/02_query_basics.sql) | 필터·집계·윈도우 함수, VARIANT/FLATTEN, Time Travel, 클론, MERGE |
+| [`sql/03_security_queries.sql`](sql/03_security_queries.sql) | 로그인 실패, 고위험 역할, 대량 스캔, PII 접근 이력 (ACCOUNT_USAGE) |
+| [`sql/04_cortex_ai.sql`](sql/04_cortex_ai.sql) | SQL 안에서 `AI_COMPLETE`, `AI_REDACT` 호출 |
+
+### 1. 적재 흐름
+
+![데이터 적재 흐름](images/05-loading-flow.svg)
+
+```mermaid
+flowchart LR
+    A[원본 파일<br/>CSV / JSON] --> B[스테이지<br/>@raw_stage]
+    B -->|COPY INTO 배치| C[(테이블)]
+    B -->|Snowpipe 자동| C
+    C -->|STREAM 변경 감지| D[TASK 5분 주기]
+    D --> E[(정제 테이블)]
+    C -.-> F[COPY_HISTORY 감사]
+```
+
+### 2. 적재 핵심 문장
+
+```sql
+-- 스테이지 만들기 + 파일 확인
+CREATE OR REPLACE STAGE raw_stage FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
+LIST @raw_stage/auth/;
+
+-- 드라이런: 실제 적재 없이 오류만 확인
+COPY INTO auth_events FROM @raw_stage/auth/ VALIDATION_MODE = RETURN_ERRORS;
+
+-- 적재: 오류 파일만 건너뛰기
+COPY INTO auth_events FROM @raw_stage/auth/
+  PATTERN = '.*auth.*[.]csv[.]gz' ON_ERROR = 'SKIP_FILE';
+
+-- 자동 적재 (Snowpipe)
+CREATE PIPE auth_pipe AUTO_INGEST = TRUE AS
+  COPY INTO auth_events FROM @raw_stage/auth/;
+```
+
+> 자주 하는 실수: `PUT`은 SnowSQL/CLI에서만 동작하고 웹 UI에서는 안 됩니다. 로컬 파일은 CLI로 올리거나, 클라우드 스토리지에 먼저 두고 외부 스테이지를 쓰세요.
+
+### 3. 조회 핵심 문장
+
+```sql
+-- 기본 + 윈도우 함수: 사용자별 2초 미만 연속 시도
+SELECT user_name, event_time,
+       DATEDIFF('second', LAG(event_time) OVER (PARTITION BY user_name ORDER BY event_time), event_time) AS gap_sec
+FROM auth_events
+QUALIFY gap_sec < 2;
+
+-- VARIANT 필드 꺼내고 배열 펼치기
+SELECT src:user::STRING AS user_name, f.value::STRING AS ip
+FROM raw_json, LATERAL FLATTEN(input => src:ips) f;
+
+-- 1시간 전 시점과 비교 (Time Travel)
+SELECT COUNT(*) FROM auth_events AT (OFFSET => -3600);
+```
+
+### 4. 보안 쿼리 (ACCOUNT_USAGE)
+
+```sql
+-- 최근 24시간 로그인 실패가 10회 이상인 IP/사용자
+SELECT client_ip, user_name, COUNT(*) AS fail_cnt
+FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY
+WHERE is_success = 'NO' AND event_timestamp >= DATEADD(hour, -24, CURRENT_TIMESTAMP())
+GROUP BY client_ip, user_name
+HAVING fail_cnt >= 10;
+```
+
+> ACCOUNT_USAGE 뷰는 지연(수십 분~수 시간)이 있습니다. 실시간 대응이 필요하면 조회 함수나 알림 기능을 따로 검토하세요.
+
+### 5. Cortex AI 호출 (SQL 안에서)
+
+```sql
+SELECT AI_COMPLETE('<model>',
+  '다음 인증 이벤트가 의심스러운지 benign/suspicious로만 답해: ' || user_name || ' ' || result) AS verdict
+FROM auth_events
+WHERE result = 'FAILURE'
+LIMIT 20;
+```
+
+> 모델 이름은 계정에서 지원하는 모델로 바꾸세요. AI 함수는 토큰 단위로 과금되므로 `LIMIT`으로 먼저 비용을 확인하세요.
+
+참고: https://docs.snowflake.com/en/sql-reference/sql/copy-into-table
+참고: https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro
+참고: https://docs.snowflake.com/en/sql-reference/account-usage
 
 ## 미검증 / 추가 조사 필요
 
