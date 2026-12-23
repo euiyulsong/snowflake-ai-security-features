@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="Segoe UI, Malgun Gothic, Arial, sans-serif">
+  <rect width="900" height="480" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2937">태그 기반 정책 (ABAC): 정책은 태그에 붙이고, 태그는 컬럼에 붙인다</text>
+  <text x="450" y="60" text-anchor="middle" font-size="14" fill="#6b7280">컬럼마다 정책을 따로 걸 필요 없이, 같은 태그를 가진 모든 컬럼이 자동으로 보호됨</text>
+
+  <!-- Policy -->
+  <rect x="60" y="100" width="230" height="110" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="175" y="130" text-anchor="middle" font-size="15" font-weight="bold" fill="#7f1d1d">마스킹 정책</text>
+  <text x="175" y="154" text-anchor="middle" font-size="12" fill="#7f1d1d">PII_READER 역할만 원문 조회</text>
+  <text x="175" y="174" text-anchor="middle" font-size="12" fill="#7f1d1d">그 외에는 ***MASKED***</text>
+
+  <!-- Tag -->
+  <rect x="335" y="100" width="230" height="110" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text x="450" y="130" text-anchor="middle" font-size="15" font-weight="bold" fill="#9a3412">태그: pii_level</text>
+  <text x="450" y="154" text-anchor="middle" font-size="12" fill="#9a3412">값 예: email, phone, ssn</text>
+  <text x="450" y="174" text-anchor="middle" font-size="12" fill="#9a3412">태그에 정책 연결</text>
+
+  <!-- Row access -->
+  <rect x="610" y="100" width="230" height="110" rx="12" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="725" y="130" text-anchor="middle" font-size="15" font-weight="bold" fill="#312e81">행 접근 정책</text>
+  <text x="725" y="154" text-anchor="middle" font-size="12" fill="#312e81">리전/사업부별로 보이는 행 제한</text>
+  <text x="725" y="174" text-anchor="middle" font-size="12" fill="#312e81">같은 태그에 연결 가능</text>
+
+  <!-- arrows from policies to tag -->
+  <line x1="290" y1="155" x2="332" y2="155" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="610" y1="155" x2="568" y2="155" stroke="#4338ca" stroke-width="2" marker-end="url(#arrB)"/>
+
+  <!-- arrow from tag down to columns -->
+  <line x1="450" y1="210" x2="450" y2="250" stroke="#ea580c" stroke-width="2" marker-end="url(#arrO)"/>
+  <text x="462" y="238" font-size="12" fill="#9a3412">태그 부착 (자동 전파)</text>
+
+  <!-- Table -->
+  <rect x="120" y="255" width="660" height="150" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="140" y="280" font-size="14" font-weight="bold" fill="#334155">customers 테이블</text>
+
+  <!-- header -->
+  <rect x="140" y="292" width="620" height="28" fill="#e2e8f0"/>
+  <text x="200" y="311" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">customer_id</text>
+  <text x="360" y="311" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">email  [pii_level=email]</text>
+  <text x="560" y="311" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">phone  [pii_level=phone]</text>
+  <text x="700" y="311" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">region</text>
+
+  <!-- row 1 -->
+  <text x="200" y="342" text-anchor="middle" font-size="13" fill="#334155">1001</text>
+  <text x="360" y="342" text-anchor="middle" font-size="13" fill="#b91c1c">***MASKED***</text>
+  <text x="560" y="342" text-anchor="middle" font-size="13" fill="#b91c1c">***MASKED***</text>
+  <text x="700" y="342" text-anchor="middle" font-size="13" fill="#334155">KR</text>
+
+  <!-- row 2 -->
+  <text x="200" y="368" text-anchor="middle" font-size="13" fill="#334155">1002</text>
+  <text x="360" y="368" text-anchor="middle" font-size="13" fill="#b91c1c">***MASKED***</text>
+  <text x="560" y="368" text-anchor="middle" font-size="13" fill="#b91c1c">***MASKED***</text>
+  <text x="700" y="368" text-anchor="middle" font-size="13" fill="#334155">US</text>
+
+  <text x="450" y="440" text-anchor="middle" font-size="13" fill="#334155">새 컬럼에 pii_level 태그만 붙이면 정책이 자동 적용됨 → 누락 방지</text>
+  <text x="450" y="464" text-anchor="middle" font-size="12" fill="#6b7280">※ 이해를 위한 개념도입니다. 실제 UI 화면이 아닙니다.</text>
+
+  <defs>
+    <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="arrB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker>
+    <marker id="arrO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+  </defs>
+</svg>

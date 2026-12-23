@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Segoe UI, Malgun Gothic, Arial, sans-serif">
+  <rect width="900" height="520" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2937">Snowflake AI 보안 한눈에 보기</text>
+  <text x="450" y="60" text-anchor="middle" font-size="14" fill="#6b7280">사용자/에이전트 요청이 데이터에 닿기까지 거치는 통제 지점</text>
+
+  <!-- Layer 1: users -->
+  <rect x="40" y="90" width="180" height="90" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="130" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#0c4a6e">사용자 / 앱</text>
+  <text x="130" y="146" text-anchor="middle" font-size="12" fill="#0c4a6e">Snowsight, Cortex Code</text>
+  <text x="130" y="164" text-anchor="middle" font-size="12" fill="#0c4a6e">외부 AI 에이전트</text>
+
+  <!-- arrow -->
+  <line x1="220" y1="135" x2="262" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Layer 2: gateway -->
+  <rect x="265" y="90" width="210" height="90" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="370" y="120" text-anchor="middle" font-size="15" font-weight="bold" fill="#4c1d95">Cortex AI Gateway</text>
+  <text x="370" y="142" text-anchor="middle" font-size="12" fill="#4c1d95">MCP 도구 호출 검증</text>
+  <text x="370" y="162" text-anchor="middle" font-size="12" fill="#4c1d95">예산 한도 · 감사 기록</text>
+
+  <line x1="475" y1="135" x2="517" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Layer 3: guardrails -->
+  <rect x="520" y="90" width="170" height="90" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="605" y="120" text-anchor="middle" font-size="15" font-weight="bold" fill="#7f1d1d">AI Guardrails</text>
+  <text x="605" y="142" text-anchor="middle" font-size="12" fill="#7f1d1d">Prompt injection 차단</text>
+  <text x="605" y="162" text-anchor="middle" font-size="12" fill="#7f1d1d">BLOCK / LOG</text>
+
+  <line x1="690" y1="135" x2="712" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Layer 4: models -->
+  <rect x="715" y="90" width="150" height="90" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="790" y="120" text-anchor="middle" font-size="15" font-weight="bold" fill="#14532d">Cortex 모델/에이전트</text>
+  <text x="790" y="146" text-anchor="middle" font-size="12" fill="#14532d">AI_REDACT, AI_COMPLETE</text>
+
+  <!-- Data layer -->
+  <rect x="40" y="280" width="825" height="180" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="60" y="308" font-size="16" font-weight="bold" fill="#334155">데이터 계층 (Horizon 거버넌스)</text>
+
+  <rect x="70" y="330" width="180" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="160" y="358" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">태그 기반 정책</text>
+  <text x="160" y="382" text-anchor="middle" font-size="12" fill="#9a3412">마스킹 · 행 접근</text>
+  <text x="160" y="402" text-anchor="middle" font-size="12" fill="#9a3412">(ABAC)</text>
+
+  <rect x="290" y="330" width="180" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="380" y="358" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">데이터 분류</text>
+  <text x="380" y="382" text-anchor="middle" font-size="12" fill="#9a3412">SYSTEM$CLASSIFY</text>
+  <text x="380" y="402" text-anchor="middle" font-size="12" fill="#9a3412">PII 자동 태깅</text>
+
+  <rect x="510" y="330" width="180" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="600" y="358" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">Access History</text>
+  <text x="600" y="382" text-anchor="middle" font-size="12" fill="#9a3412">누가 · 무엇을 · 어떤 정책</text>
+  <text x="600" y="402" text-anchor="middle" font-size="12" fill="#9a3412">(1년 보관)</text>
+
+  <rect x="730" y="330" width="120" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="790" y="358" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">Trust Center</text>
+  <text x="790" y="382" text-anchor="middle" font-size="12" fill="#9a3412">보안 점검</text>
+  <text x="790" y="402" text-anchor="middle" font-size="12" fill="#9a3412">AI 인벤토리</text>
+
+  <!-- connectors from models to data -->
+  <line x1="790" y1="180" x2="790" y2="280" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="798" y="236" font-size="12" fill="#6b7280">데이터 접근은 항상</text>
+  <text x="798" y="252" font-size="12" fill="#6b7280">정책을 거쳐 실행</text>
+
+  <text x="450" y="500" text-anchor="middle" font-size="12" fill="#6b7280">※ 이해를 위한 개념도입니다. 실제 UI 화면이 아닙니다.</text>
+
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+</svg>

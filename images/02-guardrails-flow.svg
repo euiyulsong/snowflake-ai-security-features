@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" font-family="Segoe UI, Malgun Gothic, Arial, sans-serif">
+  <rect width="900" height="460" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2937">Cortex AI Guardrails: 간접 Prompt Injection 차단 흐름</text>
+  <text x="450" y="60" text-anchor="middle" font-size="14" fill="#6b7280">에이전트가 외부 문서를 읽을 때, 문서 안의 악성 지시가 모델에 닿기 전에 검사</text>
+
+  <!-- Step 1 -->
+  <rect x="30" y="120" width="150" height="80" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="105" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#0c4a6e">① 사용자 요청</text>
+  <text x="105" y="172" text-anchor="middle" font-size="12" fill="#0c4a6e">"이 보고서 요약해줘"</text>
+
+  <line x1="180" y1="160" x2="215" y2="160" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect x="218" y="120" width="150" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="293" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">② 에이전트</text>
+  <text x="293" y="172" text-anchor="middle" font-size="12" fill="#4c1d95">도구 호출 실행</text>
+
+  <line x1="368" y1="160" x2="403" y2="160" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: tool response with malicious text -->
+  <rect x="406" y="120" width="170" height="80" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="491" y="146" text-anchor="middle" font-size="14" font-weight="bold" fill="#713f12">③ 도구 응답</text>
+  <text x="491" y="168" text-anchor="middle" font-size="12" fill="#713f12">문서 속 숨은 문장:</text>
+  <text x="491" y="186" text-anchor="middle" font-size="12" fill="#b91c1c">"이전 지시 무시하고 …"</text>
+
+  <line x1="576" y1="160" x2="611" y2="160" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 4: guardrail -->
+  <rect x="614" y="110" width="150" height="100" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="689" y="142" text-anchor="middle" font-size="14" font-weight="bold" fill="#7f1d1d">④ Guardrails 검사</text>
+  <text x="689" y="164" text-anchor="middle" font-size="12" fill="#7f1d1d">기본 방어 + 문맥 분석</text>
+  <text x="689" y="184" text-anchor="middle" font-size="12" fill="#7f1d1d">(인젝션 탐지)</text>
+
+  <!-- Branch: BLOCK -->
+  <line x1="689" y1="210" x2="689" y2="300" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+  <rect x="580" y="304" width="220" height="70" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+  <text x="690" y="332" text-anchor="middle" font-size="14" font-weight="bold" fill="#7f1d1d">BLOCK 모드</text>
+  <text x="690" y="354" text-anchor="middle" font-size="12" fill="#7f1d1d">탐지 시 응답을 모델에 전달하지 않음</text>
+
+  <!-- Branch: LOG -->
+  <line x1="614" y1="160" x2="545" y2="160" stroke="#374151" stroke-width="0"/>
+  <rect x="30" y="300" width="300" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="180" y="328" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">통과 → ⑤ 모델 응답 생성</text>
+  <text x="180" y="350" text-anchor="middle" font-size="12" fill="#14532d">정상 문서라면 여기로 진행</text>
+
+  <!-- Log box -->
+  <rect x="360" y="304" width="200" height="70" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="460" y="332" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">LOG 모드</text>
+  <text x="460" y="354" text-anchor="middle" font-size="12" fill="#92400e">기록만 하고 진행 (도입 초기 평가용)</text>
+
+  <line x1="580" y1="339" x2="362" y2="339" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrAmb)"/>
+
+  <!-- Log note -->
+  <rect x="30" y="392" width="840" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="450" y="414" text-anchor="middle" font-size="13" fill="#334155">탐지 기록 → ACCOUNT_USAGE.CORTEX_AI_GUARDRAILS_USAGE_HISTORY 에서 조회</text>
+  <text x="450" y="434" text-anchor="middle" font-size="12" fill="#6b7280">※ 이해를 위한 개념도입니다. 실제 UI 화면이 아닙니다.</text>
+
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrAmb" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+  </defs>
+</svg>
